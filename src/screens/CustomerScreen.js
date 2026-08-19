@@ -51,8 +51,16 @@ export default function CustomerScreen({ navigation }) {
     navigation.navigate('AddCustomer');
   };
 
+  const handleSelectCustomer = (item) => {
+    navigation.navigate('CustomerDetail', { customerId: item._id });
+  };
+
   const renderCustomerItem = ({ item }) => (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      activeOpacity={0.7}
+      onPress={() => handleSelectCustomer(item)}
+    >
       <View style={styles.cardHeader}>
         <Text style={styles.customerName}>{item.name}</Text>
         <Text style={styles.customerPhone}>{item.phone}</Text>
@@ -69,7 +77,7 @@ export default function CustomerScreen({ navigation }) {
           </Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 
   return (

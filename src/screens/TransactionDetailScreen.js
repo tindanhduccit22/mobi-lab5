@@ -6,17 +6,20 @@ import {
   ActivityIndicator,
   ScrollView,
   TouchableOpacity,
+  Alert,
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { getTransactionDetailApi } from '../api/api';
+import { Menu, Provider } from 'react-native-paper';
+import { getTransactionDetailApi, deleteTransactionApi } from '../api/api';
 
 export default function TransactionDetailScreen({ route, navigation }) {
   const { transactionId } = route.params;
   const [transaction, setTransaction] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [menuVisible, setMenuVisible] = useState(false);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -31,6 +34,29 @@ export default function TransactionDetailScreen({ route, navigation }) {
     };
     fetchDetail();
   }, [transactionId]);
+
+  const handleCancelTransaction = () => {
+    setMenuVisible(false);
+    Alert.alert(
+      'Warning',
+      'Are you sure you want to cancel this transaction? This will affect the customer transaction information',
+      [
+        { text: 'CANCEL', style: 'cancel' },
+        {
+          text: 'YES',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteTransactionApi(transactionId);
+              navigation.goBack();
+            } catch (err) {
+              Alert.alert('Lỗi', err.message || 'Không thể hủy giao dịch');
+            }
+          }
+        }
+      ]
+    );
+  };
 
   const formatDate = (isoString) => {
     if (!isoString) return '';
@@ -86,74 +112,87 @@ export default function TransactionDetailScreen({ route, navigation }) {
   const discount = priceBefore - price;
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
-      <StatusBar barStyle="light-content" backgroundColor="#EF5350" />
-      
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Chi tiết giao dịch</Text>
-        <View style={styles.placeholder} />
-      </View>
-
-      <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
-        {/* General Information */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>General information</Text>
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <Text style={styles.label}>Transaction code</Text>
-              <Text style={styles.value}>{transaction.id}</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Customer</Text>
-              <Text style={styles.value}>{transaction.customer?.name}</Text>
-            </View>
-            <View style={[styles.row, { borderBottomWidth: 0, paddingBottom: 0 }]}>
-              <Text style={styles.label}>Creation time</Text>
-              <Text style={styles.value}>{formatDate(transaction.createdAt)}</Text>
-            </View>
-          </View>
+    <Provider>
+      <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
+        <StatusBar barStyle="light-content" backgroundColor="#EF5350" />
+        
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Transaction detail</Text>
+          <Menu
+            visible={menuVisible}
+            onDismiss={() => setMenuVisible(false)}
+            anchor={
+              <TouchableOpacity style={styles.menuButton} onPress={() => setMenuVisible(true)}>
+                <Ionicons name="ellipsis-vertical" size={24} color="#FFFFFF" />
+              </TouchableOpacity>
+            }
+          >
+            <Menu.Item onPress={() => setMenuVisible(false)} title="See more details" />
+            <Menu.Item onPress={handleCancelTransaction} title="Cancel transaction" titleStyle={{ color: 'red' }} />
+          </Menu>
         </View>
 
-        {/* Services list */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Services list</Text>
-          {transaction.services?.map((service, index) => (
-            <View key={service._id || index} style={styles.serviceItem}>
-              <View style={styles.serviceHeader}>
-                <Text style={styles.serviceName}>{service.name}</Text>
+        <ScrollView style={styles.container} contentContainerStyle={styles.scrollContent}>
+          {/* General Information */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>General information</Text>
+            <View style={styles.card}>
+              <View style={styles.row}>
+                <Text style={styles.label}>Transaction code</Text>
+                <Text style={styles.value}>{transaction.id}</Text>
               </View>
-              <View style={styles.serviceDetails}>
-                <Text style={styles.serviceQuantity}>x{service.quantity || 1}</Text>
-                <Text style={styles.servicePrice}>{service.price} đ</Text>
+              <View style={styles.row}>
+                <Text style={styles.label}>Customer</Text>
+                <Text style={styles.value}>{transaction.customer?.name}</Text>
+              </View>
+              <View style={[styles.row, { borderBottomWidth: 0, paddingBottom: 0 }]}>
+                <Text style={styles.label}>Creation time</Text>
+                <Text style={styles.value}>{formatDate(transaction.createdAt)}</Text>
               </View>
             </View>
-          ))}
-        </View>
+          </View>
 
-        {/* Cost */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Cost</Text>
-          <View style={styles.card}>
-            <View style={styles.row}>
-              <Text style={styles.label}>Amount of money</Text>
-              <Text style={styles.valueBold}>{priceBefore} đ</Text>
-            </View>
-            <View style={styles.row}>
-              <Text style={styles.label}>Discount</Text>
-              <Text style={styles.valueBold}>- {discount > 0 ? discount : 0} đ</Text>
-            </View>
-            <View style={[styles.row, { borderBottomWidth: 0, paddingBottom: 0, marginTop: 4 }]}>
-              <Text style={styles.labelTotal}>Total payment</Text>
-              <Text style={styles.valueTotal}>{price} đ</Text>
+          {/* Services list */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Services list</Text>
+            {transaction.services?.map((service, index) => (
+              <View key={service._id || index} style={styles.serviceItem}>
+                <View style={styles.serviceHeader}>
+                  <Text style={styles.serviceName}>{service.name}</Text>
+                </View>
+                <View style={styles.serviceDetails}>
+                  <Text style={styles.serviceQuantity}>x{service.quantity || 1}</Text>
+                  <Text style={styles.servicePrice}>{service.price} đ</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+
+          {/* Cost */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Cost</Text>
+            <View style={styles.card}>
+              <View style={styles.row}>
+                <Text style={styles.label}>Amount of money</Text>
+                <Text style={styles.valueBold}>{priceBefore} đ</Text>
+              </View>
+              <View style={styles.row}>
+                <Text style={styles.label}>Discount</Text>
+                <Text style={styles.valueBold}>- {discount > 0 ? discount : 0} đ</Text>
+              </View>
+              <View style={[styles.row, { borderBottomWidth: 0, paddingBottom: 0, marginTop: 4 }]}>
+                <Text style={styles.labelTotal}>Total payment</Text>
+                <Text style={styles.valueTotal}>{price} đ</Text>
+              </View>
             </View>
           </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </Provider>
   );
 }
 
@@ -177,6 +216,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  menuButton: {
+    padding: 4,
   },
   placeholder: {
     width: 32,

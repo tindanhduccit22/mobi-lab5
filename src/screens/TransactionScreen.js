@@ -51,6 +51,10 @@ export default function TransactionScreen({ navigation }) {
     navigation.navigate('TransactionDetail', { transactionId: transaction._id });
   };
 
+  const handleAddTransaction = () => {
+    navigation.navigate('AddTransaction');
+  };
+
   const formatDate = (isoString) => {
     if (!isoString) return '';
     const date = new Date(isoString);
@@ -116,6 +120,13 @@ export default function TransactionScreen({ navigation }) {
         {/* Section Title */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Danh sách giao dịch</Text>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={handleAddTransaction}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add" size={20} color="#FFFFFF" />
+          </TouchableOpacity>
         </View>
 
         {/* Content Body */}
@@ -193,6 +204,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#1E293B',
+  },
+  addButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#EF5350',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   listContainer: {
     paddingBottom: 20,

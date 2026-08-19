@@ -173,6 +173,33 @@ export const addCustomerApi = async (name, phone) => {
   }
 };
 
+export const getCustomerDetailApi = async (id) => {
+  try {
+    const response = await apiClient.get(`/customers/${id}`);
+    return response.data;
+  } catch (error) {
+    throw new Error('Không thể lấy thông tin chi tiết khách hàng');
+  }
+};
+
+export const updateCustomerApi = async (id, name, phone) => {
+  try {
+    const response = await apiClient.put(`/customers/${id}`, { name, phone });
+    return response.data;
+  } catch (error) {
+    throw new Error('Không thể cập nhật khách hàng');
+  }
+};
+
+export const deleteCustomerApi = async (id) => {
+  try {
+    const response = await apiClient.delete(`/customers/${id}`);
+    return response.data;
+  } catch (error) {
+    throw new Error('Không thể xóa khách hàng');
+  }
+};
+
 // --- TRANSACTION API ---
 export const getTransactionsApi = async () => {
   try {
@@ -189,6 +216,24 @@ export const getTransactionDetailApi = async (id) => {
     return response.data;
   } catch (error) {
     throw new Error('Không thể lấy chi tiết giao dịch');
+  }
+};
+
+export const addTransactionApi = async (customerId, services) => {
+  try {
+    const response = await apiClient.post('/transactions', { customerId, services });
+    return response.data;
+  } catch (error) {
+    throw new Error('Không thể thêm giao dịch mới');
+  }
+};
+
+export const deleteTransactionApi = async (id) => {
+  try {
+    const response = await apiClient.delete(`/transactions/${id}`);
+    return response.data;
+  } catch (error) {
+    throw new Error('Không thể hủy giao dịch');
   }
 };
 

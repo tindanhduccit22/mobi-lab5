@@ -15,6 +15,9 @@ import ServiceDetailScreen from '../screens/ServiceDetailScreen';
 import EditServiceScreen from '../screens/EditServiceScreen';
 import AddCustomerScreen from '../screens/AddCustomerScreen';
 import TransactionDetailScreen from '../screens/TransactionDetailScreen';
+import CustomerDetailScreen from '../screens/CustomerDetailScreen';
+import EditCustomerScreen from '../screens/EditCustomerScreen';
+import AddTransactionScreen from '../screens/AddTransactionScreen';
 import { getToken } from '../storage/authStorage';
 
 const Stack = createNativeStackNavigator();
@@ -113,7 +116,10 @@ export default function AppNavigator() {
         <Stack.Screen name="ServiceDetail" component={ServiceDetailScreen} />
         <Stack.Screen name="EditService" component={EditServiceScreen} />
         <Stack.Screen name="AddCustomer" component={AddCustomerScreen} />
+        <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
+        <Stack.Screen name="EditCustomer" component={EditCustomerScreen} />
         <Stack.Screen name="TransactionDetail" component={TransactionDetailScreen} />
+        <Stack.Screen name="AddTransaction" component={AddTransactionScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
